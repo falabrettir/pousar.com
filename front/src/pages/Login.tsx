@@ -5,7 +5,7 @@ import { useTravel } from '../context/TravelContext';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
-  const { fazerLogin, usuarioLogado } = useTravel();
+  const { fazerLogin, cadastrarViajante, usuarioLogado } = useTravel();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [carregando, setCarregando] = useState(false);
@@ -13,6 +13,10 @@ export const Login: React.FC = () => {
     email: '',
     password: '',
     name: '',
+    cpf: '',
+    dataNascimento: '',
+    telefone: '',
+    endereco: '',
   });
   const [erro, setErro] = useState('');
 
@@ -27,35 +31,39 @@ export const Login: React.FC = () => {
     setErro('');
     setCarregando(true);
 
-    setTimeout(() => {
-      try {
-        if (isLogin) {
-          // Login
-          if (!formData.email || !formData.password) {
-            setErro('Email e senha são obrigatórios');
-            setCarregando(false);
-            return;
-          }
-          fazerLogin(formData.email, formData.password);
-        } else {
-          // Register
-          if (!formData.email || !formData.password || !formData.name) {
-            setErro('Todos os campos são obrigatórios');
-            setCarregando(false);
-            return;
-          }
-          fazerLogin(formData.email, formData.password);
+    try {
+      if (isLogin) {
+        // Login
+        if (!formData.email || !formData.password) {
+          setErro('Email e senha são obrigatórios');
+          setCarregando(false);
+          return;
         }
-
-        // Sucesso
-        setTimeout(() => {
-          navigate('/');
-        }, 500);
-      } catch (_error) {
-        setErro('Erro ao processar requisição');
-        setCarregando(false);
+        await fazerLogin(formData.email, formData.password);
+      } else {
+        // Register
+        if (!formData.email || !formData.password || !formData.name || !formData.cpf || !formData.dataNascimento || !formData.telefone || !formData.endereco) {
+          setErro('Todos os campos são obrigatórios');
+          setCarregando(false);
+          return;
+        }
+        await cadastrarViajante({
+          cpf: formData.cpf,
+          nomeCompleto: formData.name,
+          dataNascimento: formData.dataNascimento,
+          email: formData.email,
+          telefone: formData.telefone,
+          endereco: formData.endereco,
+          senha: formData.password,
+        } as any);
       }
-    }, 1200);
+
+      // Sucesso
+      navigate('/');
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Erro ao processar requisição');
+      setCarregando(false);
+    }
   };
 
   return (
@@ -78,7 +86,15 @@ export const Login: React.FC = () => {
               onClick={() => {
                 setIsLogin(true);
                 setErro('');
-                setFormData({ email: '', password: '', name: '' });
+                setFormData({
+                  email: '',
+                  password: '',
+                  name: '',
+                  cpf: '',
+                  dataNascimento: '',
+                  telefone: '',
+                  endereco: '',
+                });
               }}
               className={`flex-1 py-4 font-bold transition ${
                 isLogin
@@ -92,15 +108,23 @@ export const Login: React.FC = () => {
               onClick={() => {
                 setIsLogin(false);
                 setErro('');
-                setFormData({ email: '', password: '', name: '' });
+                setFormData({
+                  email: '',
+                  password: '',
+                  name: '',
+                  cpf: '',
+                  dataNascimento: '',
+                  telefone: '',
+                  endereco: '',
+                });
               }}
-              className={`flex-1 py-4 font-bold transition ${
+              className={`w-full py-3 rounded-lg font-semibold transition ${
                 !isLogin
                   ? 'bg-sky-600 text-white'
-                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
-              Cadastro
+              Cadastrar
             </button>
           </div>
 
@@ -115,20 +139,83 @@ export const Login: React.FC = () => {
 
             {/* Name Field (Signup only) */}
             {!isLogin && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nome Completo
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder="João da Silva"
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-sky-600 focus:outline-none transition"
-                />
-              </div>
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Nome Completo
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    placeholder="João da Silva"
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-sky-600 focus:outline-none transition"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      CPF
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.cpf}
+                      onChange={(e) =>
+                        setFormData({ ...formData, cpf: e.target.value })
+                      }
+                      placeholder="123.456.789-00"
+                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-sky-600 focus:outline-none transition"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Data de Nascimento
+                    </label>
+                    <input
+                      type="date"
+                      value={formData.dataNascimento}
+                      onChange={(e) =>
+                        setFormData({ ...formData, dataNascimento: e.target.value })
+                      }
+                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-sky-600 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Telefone
+                    </label>
+                    <input
+                      type="tel"
+                      value={formData.telefone}
+                      onChange={(e) =>
+                        setFormData({ ...formData, telefone: e.target.value })
+                      }
+                      placeholder="(11) 99999-9999"
+                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-sky-600 focus:outline-none transition"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Endereço
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.endereco}
+                      onChange={(e) =>
+                        setFormData({ ...formData, endereco: e.target.value })
+                      }
+                      placeholder="Rua, 123"
+                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-sky-600 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+              </>
             )}
 
             {/* Email Field */}

@@ -81,12 +81,17 @@ export const TravelProvider: React.FC<{ children: React.ReactNode }> = ({
   React.useEffect(() => {
     const token = getToken();
     if (token) {
-      // Tentar restaurar o perfil
+      // Tentar restaurar o perfil com timeout
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000); // 5 segundos de timeout
+
       apiCall('/auth/perfil')
         .then((usuario) => {
+          clearTimeout(timeout);
           setUsuarioLogado(usuario);
         })
         .catch(() => {
+          clearTimeout(timeout);
           removeToken();
         });
     }

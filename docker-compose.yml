@@ -19,27 +19,14 @@ services:
       - /app/node_modules
     # Define variáveis de ambiente para a API
     environment:
-      - DATABASE_URL=postgresql://postgres:sua-senha-segura@db:5432/pousar_db
+      - DATABASE_URL=postgresql://postgres:admin@db:5432/pousar_db
       - NODE_ENV=development
     # Faz com que a API só inicie DEPOIS que o serviço 'db' estiver pronto
     depends_on:
       - db
 
-  # 2. O Serviço do Cliente (Frontend)
-  client:
-    build: ./frontend
-    container_name: pousar-client
-    ports:
-      # O Vite (que usaremos no React) roda na porta 5173 por padrão
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    # Garante que o container fique "ligado" para o hot-reload
-    stdin_open: true
-    tty: true
-
-  # 3. O Serviço do Banco de Dados (PostgreSQL)
+  # 2. O Serviço do Banco de Dados (PostgreSQL)
+  # Nota: O Frontend (React/Vite) roda localmente em npm run dev, NÃO em Docker
   db:
     # Usa uma imagem pronta oficial do PostgreSQL
     image: postgres:14-alpine

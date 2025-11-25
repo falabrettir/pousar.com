@@ -1,0 +1,18 @@
+{
+  "name": "pousar-monorepo",
+  "version": "1.0.0",
+  "description": "Pousar.com - Sistema de Reserva de Passagens Aéreas",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "front"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=backend & npm run dev --workspace=front",
+    "build": "npm run build --workspace=backend && npm run build --workspace=front",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=front",
+    "build:backend": "npm run build --workspace=backend",
+    "build:frontend": "npm run build --workspace=front"
+  }
+}

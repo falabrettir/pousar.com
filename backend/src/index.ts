@@ -1,20 +1,50 @@
-// 1. Importe os tipos 'Request' e 'Response' do express
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express, { Request, Response } from 'express';
+import cors from 'cors';
+import authRoutes from './routes/auth';
 
-// Define a porta que vamos usar (a mesma do docker-compose.yml)
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
-// Cria a aplicação Express
 const app = express();
 
-// Rota "raiz" (http://localhost:3001/)
-//
-// 2. Adicione os tipos 'Request' e 'Response' aos parâmetros
+// Middleware
+app.use(express.json());
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://localhost:3000'],
+  credentials: true
+}));
+
+// Health check
 app.get('/', (req: Request, res: Response) => {
-  res.send('Olá, Pousar.com! ✈️');
+  res.json({ 
+    status: 'OK',
+    message: 'API do Pousar.com ✈️ rodando',
+    timestamp: new Date().toISOString()
+  });
 });
 
-// Inicia o servidor e fica "ouvindo" a porta
+app.get('/api/health', (req: Request, res: Response) => {
+  res.json({ status: 'OK', message: 'Backend is running' });
+});
+
+// Rotas de autenticação
+app.use('/api/auth', authRoutes);
+
+// Erro 404
+app.use((req: Request, res: Response) => {
+  res.status(404).json({ error: 'Rota não encontrada' });
+});
+
+// Middleware de erro
+app.use((err: any, req: Request, res: Response, next: Function) => {
+  console.error(err);
+  res.status(500).json({ error: 'Erro interno do servidor' });
+});
+
 app.listen(PORT, () => {
   console.log(`[servidor]: API do Pousar.com rodando em http://localhost:${PORT}`);
 });
+
+export default app;

@@ -13,3 +13,41 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// ============================================================================
+// MODELOS
+// ============================================================================
+
+model Viajante {
+  id                String      @id @default(cuid())
+  cpf               String      @unique
+  nomeCompleto      String
+  dataNascimento    String
+  email             String      @unique
+  telefone          String
+  endereco          String
+  senha             String
+  dataCadastro      DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  // Relações
+  passagens         Passagem[]
+
+  @@map("viajantes")
+}
+
+model Passagem {
+  id                String      @id @default(cuid())
+  vooId             String
+  viajante          Viajante    @relation(fields: [viajantId], references: [id], onDelete: Cascade)
+  viajantId         String
+  numeroAssento     String
+  status            String      @default("Confirmada")
+  dataCompra        DateTime    @default(now())
+  classeViagem      String
+  bagagemInclusa    Boolean     @default(true)
+  precoTotal        Float
+  
+  @@map("passagens")
+}
+
